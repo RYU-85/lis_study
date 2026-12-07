@@ -1,11 +1,27 @@
+/* =========================================================
+   컬러 팔레트
+   ========================================================= */
+:root {
+  --color-primary: #5A81FA;          /* Primary: 선택 탭, 강조, 포커스 */
+  --color-secondary: #2C3D8F;        /* Secondary: LNB, 표 머리글, 제목 글자 */
+  --color-text: #1F1F1F;             /* 본문 글자 */
+  --color-text-muted: #6A6E83;       /* 보조 글자 */
+  --color-border: #A8B1CE;           /* 입력·버튼 테두리, LNB 보조 글자 */
+  --color-primary-light: #CDDEFF;    /* 호버, LNB 메뉴 글자 */
+  --color-primary-lighter: #F2F5FF;  /* 주차 칸, 칩, 연한 면 */
+  --color-bg: #F8F9FD;               /* 페이지 배경 */
+  --color-white: #FFFFFF;
+  --color-line: #E4E8F5;             /* 표·목록 구분선 (팔레트 #F2F5FF와 #CDDEFF 사이 보간) */
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  background: #f4f6f9;
-  color: #172438;
+  background: var(--color-bg);
+  color: var(--color-text);
   font: 14px/1.55 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
 }
 
@@ -22,7 +38,7 @@ h1 {
 
 p {
   margin: 0;
-  color: #526175;
+  color: var(--color-text-muted);
 }
 
 .flow {
@@ -33,7 +49,7 @@ p {
 }
 
 .flow span {
-  background: #e3eaf4;
+  background: var(--color-primary-light);
   padding: 6px 10px;
   border-radius: 5px;
   font-weight: 600;
@@ -41,7 +57,7 @@ p {
 
 .flow b {
   align-self: center;
-  color: #77879b;
+  color: var(--color-text-muted);
 }
 
 table {
@@ -55,19 +71,19 @@ table {
 th, td {
   text-align: left;
   padding: 8px 12px;
-  border-bottom: 1px solid #e2e7ee;
+  border-bottom: 1px solid var(--color-line);
   vertical-align: middle;
 }
 
 thead {
-  background: #253c58;
+  background: var(--color-secondary);
   color: white;
 }
 
 tbody th {
   width: 105px;
-  background: #eaf0f7;
-  color: #294c72;
+  background: var(--color-primary-lighter);
+  color: var(--color-secondary);
 }
 
 td:nth-child(2) {
@@ -77,7 +93,7 @@ td:nth-child(2) {
 
 td:last-child {
   white-space: nowrap;
-  color: #65758a;
+  color: var(--color-text-muted);
   font-size: 12px;
 }
 
@@ -91,17 +107,17 @@ strong {
 
 footer {
   font-size: 12px;
-  color: #65758a;
+  color: var(--color-text-muted);
   margin-top: 12px;
 }
 
 button {
   float: right;
-  border: 1px solid #bac7d7;
+  border: 1px solid var(--color-border);
   background: white;
   border-radius: 5px;
   padding: 6px 12px;
-  color: #253c58;
+  color: var(--color-secondary);
   cursor: pointer;
 }
 
@@ -155,7 +171,7 @@ button {
 }
 
 .learning strong {
-  color: #294c72;
+  color: var(--color-secondary);
 }
 
 .topic {
@@ -192,25 +208,25 @@ tbody th {
   flex: 1 0 auto;
   white-space: nowrap;
   padding: 9px 14px;
-  border: 1px solid #d6e0ec;
-  background: #eaf0f7;
+  border: 1px solid var(--color-line);
+  background: var(--color-primary-lighter);
   font: inherit;
   font-weight: 600;
   border-radius: 6px;
 }
 
 .week-tabs button[aria-pressed="true"] {
-  background: #253c58;
+  background: var(--color-primary);
   color: white;
-  border-color: #253c58;
+  border-color: var(--color-primary);
 }
 
 .week-tabs button:hover:not([aria-pressed="true"]) {
-  background: #dce6f2;
+  background: var(--color-primary-light);
 }
 
 .week-tabs button:focus-visible {
-  outline: 2px solid #527aa8;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -261,7 +277,7 @@ tr[hidden] {
 #quiz {
   margin-top: 18px;
   background: white;
-  border: 1px solid #d6e0ec;
+  border: 1px solid var(--color-line);
   border-radius: 8px;
   padding: 18px;
 }
@@ -309,7 +325,7 @@ tr[hidden] {
 
 #quiz .option:disabled {
   cursor: default;
-  color: #253c58;
+  color: var(--color-secondary);
 }
 
 #quiz #feedback {
@@ -319,12 +335,12 @@ tr[hidden] {
 
 #quiz progress {
   width: 100%;
-  accent-color: #253c58;
+  accent-color: var(--color-primary);
 }
 
 #quiz select {
   padding: 6px;
-  border: 1px solid #bac7d7;
+  border: 1px solid var(--color-border);
   border-radius: 5px;
   background: white;
 }
@@ -347,7 +363,7 @@ body {
 #lnb {
   width: 220px;
   flex: 0 0 220px;
-  background: #253c58;
+  background: var(--color-secondary);
   color: white;
   padding: 24px 12px;
   position: sticky;
@@ -361,7 +377,7 @@ body {
 }
 
 #lnb p {
-  color: #b9c9dc;
+  color: var(--color-border);
   margin: 4px 8px 24px;
 }
 
@@ -371,7 +387,7 @@ body {
   width: 100%;
   text-align: left;
   background: transparent;
-  color: #e3eaf4;
+  color: var(--color-primary-light);
   border: 0;
   padding: 12px 10px;
   margin: 4px 0;
@@ -381,7 +397,7 @@ body {
 
 #lnb button[aria-pressed=true] {
   background: #fff;
-  color: #253c58;
+  color: var(--color-secondary);
   font-weight: 700;
 }
 
@@ -431,7 +447,7 @@ main {
   gap: 8px;
   margin: 0 0 10px;
   font-size: 12px;
-  color: #627389;
+  color: var(--color-text-muted);
   flex-wrap: wrap;
 }
 
@@ -448,16 +464,16 @@ main {
 }
 
 .study-toolbar button[aria-pressed=true] {
-  background: #253c58;
+  background: var(--color-primary);
   color: #fff;
 }
 
 .source-note {
   font-size: 12px;
   margin: 8px 0;
-  color: #526175;
+  color: var(--color-text-muted);
   background: #fff;
-  border-left: 3px solid #8095b0;
+  border-left: 3px solid var(--color-primary);
   padding: 8px 12px;
 }
 
@@ -475,7 +491,7 @@ main {
   grid-template-columns: minmax(100px,26%) 1fr;
   column-gap: 10px;
   padding: 6px 0;
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid var(--color-line);
   margin: 0;
 }
 
@@ -485,19 +501,19 @@ main {
 
 .learning .term {
   font-size: 13px;
-  color: #294c72;
+  color: var(--color-secondary);
   word-break: keep-all;
 }
 
 .learning .definition {
-  color: #283548;
+  color: var(--color-text);
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
 .learning .lesson-units {
   font-size: 11px;
-  color: #65758a;
+  color: var(--color-text-muted);
   padding: 0 0 8px;
   word-break: keep-all;
 }
@@ -510,9 +526,9 @@ main {
   float: none;
   width: 100%;
   font: inherit;
-  color: #294c72;
-  background: #f4f6fa;
-  border: 1px solid #d6e0ec;
+  color: var(--color-secondary);
+  background: var(--color-primary-lighter);
+  border: 1px solid var(--color-line);
   margin-top: 8px;
   padding: 7px;
 }
@@ -522,8 +538,8 @@ main {
 }
 
 .learning .definition.masked {
-  color: #627389;
-  background: #edf1f6;
+  color: var(--color-text-muted);
+  background: var(--color-primary-lighter);
   border-radius: 4px;
   cursor: pointer;
   padding: 3px 7px;
@@ -545,15 +561,15 @@ td:nth-child(2) {
 }
 
 .qmeta {
-  color: #65758a;
+  color: var(--color-text-muted);
   font-size: 12px;
   margin-top: 12px;
 }
 
 .qmeta span {
   font-size: 11px;
-  background: #eaf0f7;
-  color: #294c72;
+  background: var(--color-primary-lighter);
+  color: var(--color-secondary);
   border-radius: 4px;
   padding: 2px 6px;
   margin-right: 6px;
@@ -575,7 +591,7 @@ td:nth-child(2) {
 }
 
 #quiz .option:focus-visible, .learning button:focus-visible {
-  outline: 2px solid #527aa8;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -630,11 +646,11 @@ td:last-child {
   width: 100%;
   font: inherit;
   border: 0;
-  background: #edf1f6;
+  background: var(--color-primary-lighter);
 }
 
 .learning button.definition:focus-visible {
-  outline: 2px solid #527aa8;
+  outline: 2px solid var(--color-primary);
 }
 
 td.topic {
@@ -661,7 +677,7 @@ footer {
   tbody tr {
     display: grid;
     grid-template-columns: auto 1fr auto;
-    border-bottom: 1px solid #d6e0ec;
+    border-bottom: 1px solid var(--color-line);
   }
   tbody th {
     display: none;
@@ -787,13 +803,13 @@ footer {
 }
 
 .view-tabs button[aria-selected=true] {
-  background: #253c58;
+  background: var(--color-primary);
   color: #fff;
-  border-color: #253c58;
+  border-color: var(--color-primary);
 }
 
 .view-tabs button:hover:not([aria-selected=true]) {
-  background: #dce6f2;
+  background: var(--color-primary-light);
 }
 
 .study-toolbar {
@@ -813,16 +829,16 @@ footer {
   font-weight: 600;
   min-width: 132px;
   min-height: 36px;
-  color: #253c58;
-  border: 1px solid #bac7d7;
+  color: var(--color-secondary);
+  border: 1px solid var(--color-border);
   border-radius: 6px;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23253c58' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center/16px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%232C3D8F' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center/16px;
   padding: 6px 34px 6px 12px;
   cursor: pointer;
 }
 
 .week-control select:focus-visible {
-  outline: 2px solid #527aa8;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -955,7 +971,7 @@ footer {
 }
 
 #studyPanel td.learning {
-  color: #172438;
+  color: var(--color-text);
   font-size: 13px;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -965,7 +981,7 @@ footer {
 #studyPanel .week-session {
   vertical-align: top;
   padding-top: 12px;
-  background: #eaf0f7;
+  background: var(--color-primary-lighter);
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -978,7 +994,7 @@ footer {
 
 #studyPanel .topic-title {
   margin-top: 4px;
-  color: #172438;
+  color: var(--color-text);
   font-weight: 650;
   line-height: 1.45;
 }
@@ -986,7 +1002,7 @@ footer {
 #studyPanel .topic-pages {
   font-size: 12px;
   font-weight: 400;
-  color: #65758a;
+  color: var(--color-text-muted);
   margin-top: 5px;
   font-variant-numeric: tabular-nums;
 }
@@ -1043,10 +1059,10 @@ footer {
   gap: 10px;
   padding: 12px;
   margin: 0 0 12px;
-  border: 1px solid #d6e0ec;
+  border: 1px solid var(--color-line);
   border-radius: 8px;
-  background: #f4f6f9;
-  color: #253c58;
+  background: var(--color-bg);
+  color: var(--color-secondary);
 }
 
 #resetMessage {
@@ -1060,15 +1076,15 @@ footer {
 }
 
 #resetAccept {
-  background: #253c58;
+  background: var(--color-primary);
   color: white;
-  border-color: #253c58;
+  border-color: var(--color-primary);
 }
 
 #resetStatus:not(:empty) {
   font-size: 12px;
   margin: 0 0 10px;
-  color: #526175;
+  color: var(--color-text-muted);
 }
 
 /* v13: align quiz dropdowns with adjacent controls */
@@ -1088,12 +1104,12 @@ footer {
   -webkit-appearance: none;
   -moz-appearance: none;
   padding: 0 38px 0 12px;
-  color: #172438;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='m2 5 5 5 5-5' fill='none' stroke='%23253c58' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center / 14px 14px;
+  color: var(--color-text);
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='m2 5 5 5 5-5' fill='none' stroke='%232C3D8F' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center / 14px 14px;
   cursor: pointer;
 }
 
 #quiz .bar > select:focus-visible {
-  outline: 2px solid #527aa8;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
