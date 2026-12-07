@@ -235,7 +235,6 @@ tr[hidden] {
   main {
     align-self: flex-start;
     margin: 0 auto;
-    padding-top: 0;
   }
   #lnb {
     --menu-top: 100px;
@@ -256,9 +255,6 @@ tr[hidden] {
   }
   #lnb button:first-of-type {
     margin-top: 19.3px;
-  }
-  main {
-    padding-top: calc(100px + 12px + (21.7px - 38.75px)/2);
   }
 }
 
@@ -703,9 +699,6 @@ footer {
   #lnb button:first-of-type {
     margin-top: 0;
   }
-  main {
-    padding-top: 108.2px;
-  }
 }
 
 @media (max-width:750px) {
@@ -846,9 +839,11 @@ footer {
   padding: 6px 0;
 }
 
+/* 본문 상단 여백: 툴바(내용/퀴즈 탭, 높이 43.7px)의 세로 중심을
+   LNB '문헌정보학' 제목(#lnb 상단 패딩 24px + 줄높이 31px)의 세로 중심에 맞춤 */
 @media screen and (min-width:751px) {
   main {
-    padding-top: 104.7px;
+    padding-top: calc(24px + 31px / 2 - 43.7px / 2);
   }
 }
 
