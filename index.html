@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>문헌정보학 통합 학습 · 기말고사 대비</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <aside id="lnb">
+    <h2>문헌정보학</h2>
+    <p>기말고사 학습</p>
+    <button aria-pressed="true" data-subject="0">문헌데이터베이스론</button>
+    <button aria-pressed="false" data-subject="1">문헌정보학개론</button>
+    <button aria-pressed="false" data-subject="2">연속간행물관리</button>
+    <button aria-pressed="false" data-subject="3">자료이용법</button>
+  </aside>
+  <main>
+    <div class="study-toolbar">
+      <nav aria-label="학습 화면 선택" class="week-tabs view-tabs" role="tablist">
+        <button id="studyTab" aria-selected="true" aria-controls="studyPanel" role="tab" data-view="study" type="button">내용</button>
+        <button id="quizTab" aria-selected="false" aria-controls="quizPanel" role="tab" data-view="quiz" type="button">퀴즈</button>
+      </nav>
+      <div class="toolbar-right">
+        <div class="week-control">
+          <label class="sr-only" for="weekSelect">주차 선택</label>
+          <select id="weekSelect">
+            <option value="8">8주차</option>
+            <option value="9">9주차</option>
+            <option value="10">10주차</option>
+            <option value="11">11주차</option>
+            <option value="12">12주차</option>
+            <option value="13">13주차</option>
+            <option value="14">14주차</option>
+          </select>
+        </div>
+        <div class="tools" id="memoryTools">
+          <button aria-pressed="false" id="memory" type="button">암기 모드</button>
+        </div>
+      </div>
+    </div>
+
+    <section id="studyPanel" role="tabpanel" aria-labelledby="studyTab">
+      <div class="source-note" hidden="" id="sourceNote"></div>
+      <table>
+        <thead>
+          <tr><th scope="col">주차</th><th scope="col">핵심 학습 내용</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <div id="quizPanel" role="tabpanel" aria-labelledby="quizTab" hidden>
+      <section id="quiz">
+        <div class="bar">
+          <span id="stats"></span>
+          <select aria-label="풀이 범위" id="mode">
+            <option value="all">전체 문제</option>
+            <option value="wrong">오답만</option>
+            <option value="new">미응답만</option>
+          </select>
+          <button id="reset" type="button" aria-expanded="false" aria-controls="resetConfirm">초기화</button>
+        </div>
+        <div id="resetConfirm" hidden>
+          <span id="resetMessage"></span>
+          <div class="actions">
+            <button id="resetCancel" type="button">취소</button>
+            <button id="resetAccept" type="button">초기화 확인</button>
+          </div>
+        </div>
+        <p id="resetStatus" role="status" aria-live="polite"></p>
+        <progress id="progress" max="100" value="0"></progress>
+        <div class="qmeta" id="qmeta"></div>
+        <h3 id="stem"></h3>
+        <div id="options"></div>
+        <p aria-live="polite" id="feedback"></p>
+        <div class="bar">
+          <button id="prev">이전</button>
+          <select aria-label="문제 번호" id="jump"></select>
+          <button id="next">다음</button>
+          <button id="retry" type="button">이 문제 다시 풀기</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 데이터 → 앱 로직 순서로 로드 -->
+  <script src="js/data/subjects.js"></script>
+  <script src="js/data/banks.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
