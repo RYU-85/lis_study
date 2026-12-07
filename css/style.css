@@ -247,33 +247,6 @@ tr[hidden] {
   }
 }
 
-@media screen and (min-width:751px) {
-  main {
-    align-self: flex-start;
-    margin: 0 auto;
-  }
-  #lnb {
-    --menu-top: 100px;
-  }
-  #lnb h2 {
-    line-height: 31px;
-  }
-  #lnb p {
-    line-height: 21.7px;
-    margin: 4px 8px 0;
-  }
-  #lnb button:first-of-type {
-    margin-top: 0;
-  }
-  #lnb {
-    display: flex;
-    flex-direction: column;
-  }
-  #lnb button:first-of-type {
-    margin-top: 19.3px;
-  }
-}
-
 #quiz {
   margin-top: 18px;
   background: white;
@@ -376,11 +349,6 @@ body {
   margin: 0 8px;
 }
 
-#lnb p {
-  color: var(--color-border);
-  margin: 4px 8px 24px;
-}
-
 #lnb button {
   float: none;
   display: block;
@@ -420,7 +388,7 @@ main {
     flex-wrap: wrap;
     gap: 4px;
   }
-  #lnb h2, #lnb p {
+  #lnb h2 {
     width: 100%;
     margin: 0;
   }
@@ -437,6 +405,30 @@ main {
   }
   body {
     display: block;
+  }
+}
+
+/* 데스크톱·태블릿: LNB는 화면 왼쪽에 고정, 본문만 스크롤 */
+@media screen and (min-width:751px) {
+  body {
+    padding-left: 220px;
+  }
+  main {
+    align-self: flex-start;
+    margin: 0 auto;
+  }
+  #lnb {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  #lnb h2 {
+    line-height: 31px;
+    margin-bottom: 20px;
   }
 }
 
@@ -986,8 +978,10 @@ footer {
   overflow-wrap: anywhere;
 }
 
+/* 'N주차 N차시'는 셀 기본 크기보다 2px 작게, 주제명은 2px 크게 */
 #studyPanel .week-label {
   font: inherit;
+  font-size: calc(1em - 2px);
   color: inherit;
   line-height: 1.55;
 }
@@ -995,12 +989,13 @@ footer {
 #studyPanel .topic-title {
   margin-top: 4px;
   color: var(--color-text);
+  font-size: calc(1em + 2px);
   font-weight: 650;
   line-height: 1.45;
 }
 
 #studyPanel .topic-pages {
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 400;
   color: var(--color-text-muted);
   margin-top: 5px;
