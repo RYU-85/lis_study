@@ -353,8 +353,7 @@ function pickView(v) {
   $('quizWeek').hidden = v === 'exam';
   syncNav();
   if (bankChanged) {
-    mode = 'all';
-    $('mode').value = 'all';
+    setMode('all');
     refresh();
   }
   restoreScroll();
@@ -371,8 +370,7 @@ function loadWeek(w) {
   $('resetStatus').textContent = '';
   week = w;
   $('weekSelect').value = $('quizWeek').value = String(w);
-  mode = 'all';
-  $('mode').value = 'all';
+  setMode('all');
   study();
   refresh();
   restoreScroll();
@@ -498,10 +496,18 @@ document.querySelectorAll('#examTabs button').forEach((t) => {
 });
 
 // 퀴즈 이동
-$('mode').onchange = (e) => {
-  mode = e.target.value;
-  refresh();
-};
+// 풀이 범위(전체 / 오답 / 미응답) 세그먼트 탭
+function setMode(m) {
+  mode = m;
+  document.querySelector('#mode input[value="' + m + '"]').checked = true;
+}
+document.querySelectorAll('#mode input').forEach(
+  (r) =>
+    (r.onchange = () => {
+      setMode(r.value);
+      refresh();
+    })
+);
 $('prev').onclick = () => {
   if (pos > 0) {
     pos--;
@@ -540,8 +546,7 @@ $('resetAccept').onclick = () => {
   if ($('resetConfirm').hidden) return;
   Object.keys(rec()).forEach((k) => delete rec()[k]);
   const saved = save();
-  mode = 'all';
-  $('mode').value = 'all';
+  setMode('all');
   closeReset();
   refresh();
   $('resetStatus').textContent = saved

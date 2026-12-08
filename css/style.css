@@ -1511,8 +1511,8 @@ footer {
 }
 
 /* =========================================================
-   퀴즈 상단 바: 주차 | 풀이 통계(가운데) | 범위·초기화
-   퀴즈 하단 바: 문제 번호 | 이전·다음(가운데) | 다시 풀기
+   퀴즈 상단 바: 주차 | 풀이 통계(가운데) | 풀이 범위 세그먼트
+   퀴즈 하단 바: 문제 번호 | 이전·다음(가운데) | 다시 풀기·초기화
    ========================================================= */
 #quiz .status-bar, #quiz .nav-bar {
   display: grid;
@@ -1536,7 +1536,6 @@ footer {
 }
 
 #quiz .bar-tools {
-  grid-column: 3;
   justify-self: end;
   display: flex;
   gap: 8px;
@@ -1554,22 +1553,26 @@ footer {
 
 #quiz .nav-bar {
   grid-template-columns: minmax(0,1fr) auto auto minmax(0,1fr);
+  margin-top: 32px;
+}
+
+/* 차시·교안 쪽수 표시와 문제 사이도 같은 간격 */
+#quiz #stem {
+  margin-top: 32px;
 }
 
 #quiz .nav-bar #jump {
   justify-self: start;
 }
 
-#quiz .nav-bar #retry {
-  justify-self: end;
-}
+
 
 /* 좁은 화면: 통계를 아래 줄 가운데로, 다시 풀기는 아래 줄 오른쪽으로 */
 @media (max-width:560px) {
   #quiz .status-bar {
     grid-template-columns: auto minmax(0,1fr);
   }
-  #quiz .bar-tools {
+  #quiz .status-bar .segmented {
     grid-column: 2;
     grid-row: 1;
   }
@@ -1580,8 +1583,72 @@ footer {
   #quiz .nav-bar {
     grid-template-columns: 1fr auto auto 1fr;
   }
-  #quiz .nav-bar #retry {
+  #quiz .nav-bar .bar-tools {
     grid-column: 1/-1;
     grid-row: 2;
   }
+}
+
+/* 풀이 범위 세그먼트 탭 (라디오 버튼 기반: 방향키로도 전환) */
+#quiz .segmented {
+  grid-column: 3;
+  justify-self: end;
+  display: inline-flex;
+  margin: 0;
+  padding: 3px;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-white);
+}
+
+#quiz .segmented label {
+  position: relative;
+  display: flex;
+}
+
+#quiz .segmented input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+#quiz .segmented span {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 5px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#quiz .segmented input:hover + span {
+  color: var(--color-secondary);
+  background: var(--color-primary-lighter);
+}
+
+#quiz .segmented input:checked + span {
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-weight: 600;
+}
+
+#quiz .segmented input:focus-visible + span {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+/* 초기화 확인 패널은 하단 바 바로 아래에 표시 */
+#resetConfirm {
+  margin: 12px 0 0;
+}
+
+#resetStatus:not(:empty) {
+  margin: 10px 0 0;
+  text-align: right;
 }

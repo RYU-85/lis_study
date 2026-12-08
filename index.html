@@ -91,12 +91,24 @@
             <option value="14">14주차</option>
           </select>
           <span id="stats"></span>
+          <fieldset class="segmented" id="mode">
+            <legend class="sr-only">풀이 범위</legend>
+            <label><input checked name="mode" type="radio" value="all"/><span>전체</span></label>
+            <label><input name="mode" type="radio" value="wrong"/><span>오답</span></label>
+            <label><input name="mode" type="radio" value="new"/><span>미응답</span></label>
+          </fieldset>
+        </div>
+        <progress id="progress" max="100" value="0"></progress>
+        <div class="qmeta" id="qmeta"></div>
+        <h3 id="stem"></h3>
+        <div id="options"></div>
+        <p aria-live="polite" id="feedback"></p>
+        <div class="bar nav-bar">
+          <select aria-label="문제 번호" id="jump"></select>
+          <button id="prev" type="button">이전</button>
+          <button id="next" type="button">다음</button>
           <div class="bar-tools">
-            <select aria-label="풀이 범위" id="mode">
-              <option value="all">전체 문제</option>
-              <option value="wrong">오답만</option>
-              <option value="new">미응답만</option>
-            </select>
+            <button id="retry" type="button">이 문제 다시 풀기</button>
             <button id="reset" type="button" aria-expanded="false" aria-controls="resetConfirm">초기화</button>
           </div>
         </div>
@@ -108,17 +120,6 @@
           </div>
         </div>
         <p id="resetStatus" role="status" aria-live="polite"></p>
-        <progress id="progress" max="100" value="0"></progress>
-        <div class="qmeta" id="qmeta"></div>
-        <h3 id="stem"></h3>
-        <div id="options"></div>
-        <p aria-live="polite" id="feedback"></p>
-        <div class="bar nav-bar">
-          <select aria-label="문제 번호" id="jump"></select>
-          <button id="prev" type="button">이전</button>
-          <button id="next" type="button">다음</button>
-          <button id="retry" type="button">이 문제 다시 풀기</button>
-        </div>
       </section>
     </div>
   </main>
