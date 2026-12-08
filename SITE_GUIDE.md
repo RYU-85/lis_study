@@ -222,7 +222,10 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 - 확인할 것: 과목·주차마다 렌더링 수(fact, kv-table, mini-table), 퀴즈 풀이·초기화·오답만 보기, 예상문제 탭 전환, 스크롤 위치 복원, 콘솔 오류.
 
 ### 6-5. 배포
+GitHub Pages는 파일을 10분 동안 캐시하게 합니다. 그래서 HTML만 새로 받고 CSS·JS는 이전 것을 쓰면 화면이 틀어질 수 있습니다. 배포 전에 항상 버전 꼬리표를 갱신합니다.
+
 ```bash
+node tools/bump-version.js   # index.html의 css/js 주소 ?v= 값을 현재 시각으로 바꿈
 git add css/style.css index.html js/ tools/ SITE_GUIDE.md
 git commit -m "…"
 GIT_TERMINAL_PROMPT=0 git push origin main
