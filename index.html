@@ -15,15 +15,22 @@
     <button aria-pressed="false" data-subject="1">문헌정보학개론</button>
     <button aria-pressed="false" data-subject="2">연속간행물관리</button>
     <button aria-pressed="false" data-subject="3">자료이용법</button>
+    <button aria-pressed="false" class="lnb-exam" id="examMenu" type="button">기말 예상문제</button>
   </aside>
   <main>
     <div class="study-toolbar">
-      <nav aria-label="학습 화면 선택" class="week-tabs view-tabs" role="tablist">
+      <nav aria-label="학습 화면 선택" class="week-tabs view-tabs" id="viewTabs" role="tablist">
         <button id="studyTab" aria-selected="true" aria-controls="studyPanel" role="tab" data-view="study" type="button">내용</button>
         <button id="quizTab" aria-selected="false" aria-controls="quizPanel" role="tab" data-view="quiz" type="button">퀴즈</button>
       </nav>
+      <nav aria-label="기말 예상문제 과목 선택" class="week-tabs view-tabs" hidden id="examTabs" role="tablist">
+        <button id="examTab0" aria-selected="true" aria-controls="quizPanel" role="tab" data-subject="0" type="button">문헌데이터베이스론</button>
+        <button id="examTab1" aria-selected="false" aria-controls="quizPanel" role="tab" data-subject="1" type="button">문헌정보학개론</button>
+        <button id="examTab2" aria-selected="false" aria-controls="quizPanel" role="tab" data-subject="2" type="button">연속간행물관리</button>
+        <button id="examTab3" aria-selected="false" aria-controls="quizPanel" role="tab" data-subject="3" type="button">자료이용법</button>
+      </nav>
       <div class="toolbar-right">
-        <div class="week-control">
+        <div class="week-control" id="weekControl">
           <label class="sr-only" for="weekSelect">주차 선택</label>
           <select id="weekSelect">
             <option value="8">8주차</option>
@@ -34,9 +41,6 @@
             <option value="13">13주차</option>
             <option value="14">14주차</option>
           </select>
-        </div>
-        <div class="tools" id="memoryTools">
-          <button aria-pressed="false" id="memory" type="button">암기 모드</button>
         </div>
       </div>
     </div>
@@ -92,6 +96,7 @@
   <script src="js/data/subject1.js"></script>
   <script src="js/data/subject2.js"></script>
   <script src="js/data/subject3.js"></script>
+  <script src="js/data/exams.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

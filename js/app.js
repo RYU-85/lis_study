@@ -7,8 +7,7 @@ let subject = 0,
   mode = 'all',
   records = {},
   view = 'study',
-  memorize = false,
-  unmasked = new Set(),
+  lastView = 'study',
   active = [];
 
 const $ = (id) => document.getElementById(id),
@@ -30,6 +29,12 @@ try {
       changed = true;
     }
   });
+  // 예상문제가 바뀌면 예상문제 풀이 기록만 비움
+  if (records._ev !== examVersion) {
+    delete records.exam;
+    records._ev = examVersion;
+    changed = true;
+  }
   if (changed) save();
 })();
 
@@ -37,8 +42,12 @@ try {
 // 데이터 접근 · 저장
 // =========================================================
 
-// 현재 과목·주차의 풀이 기록 { 문제번호: 선택한 보기 }
+// 현재 풀이 기록 { 문제번호: 선택한 보기 } — 퀴즈는 과목·주차별, 예상문제는 과목별
 function rec() {
+  if (view === 'exam') {
+    const e = records.exam || (records.exam = {});
+    return e[subject] || (e[subject] = {});
+  }
   const r = records[subject] || (records[subject] = {});
   return r[week] || (r[week] = {});
 }
@@ -57,7 +66,7 @@ function lessons() {
 }
 
 function bank() {
-  return banks[subject][week];
+  return view === 'exam' ? exams[subject] : banks[subject][week];
 }
 
 // 현재 풀이 범위(전체 / 오답만 / 미응답만)에 해당하는 문제 번호 목록
@@ -113,22 +122,10 @@ function study() {
     // 소제목(sections)이 있는 차시는 학습 단위 요약이 소제목과 겹치므로 생략
     if (!l.sections) td.append(elem('div', 'lesson-units', l.units.join(' · ')));
 
-    // 암기 모드에서는 설명을 가리고 버튼으로 확인
-    function maskButton(key) {
-      const d = elem('button', 'definition masked', '설명 확인');
-      d.type = 'button';
-      d.onclick = () => {
-        unmasked.add(key);
-        study();
-      };
-      return d;
-    }
-
-    function appendFact(f, i, target) {
-      const row = elem('div', 'fact'),
-        key = j + '-' + i;
+    function appendFact(f, target) {
+      const row = elem('div', 'fact');
       row.append(elem('strong', 'term', f.t));
-      row.append(memorize && !unmasked.has(key) ? maskButton(key) : elem('span', 'definition', f.d));
+      row.append(elem('span', 'definition', f.d));
       target.append(row);
     }
 
@@ -213,31 +210,27 @@ function study() {
       return wrap;
     }
 
-    function appendItem(it, key, target) {
+    function appendItem(it, target) {
       const row = elem('div', 'fact'),
         body = elem('div', 'fact-body');
       row.append(elem('strong', 'term', it.t));
-      if (memorize && !unmasked.has(key)) {
-        body.append(maskButton(key));
-      } else {
-        // 설명이 표의 라벨을 나열만 하는 경우는 데이터에서 비워 두었으므로 생략
-        // 설명이 여러 개(배열)면 같은 위계의 정의로 한 줄씩 표시
-        [].concat(it.d || []).forEach((d) => body.append(elem('p', 'definition', d)));
-        if (it.sub) body.append(subBlock(it.sub));
-        if (it.table) body.append(miniTable(it.table));
-      }
+      // 설명이 표의 라벨을 나열만 하는 경우는 데이터에서 비워 두었으므로 생략
+      // 설명이 여러 개(배열)면 같은 위계의 정의로 한 줄씩 표시
+      [].concat(it.d || []).forEach((d) => body.append(elem('p', 'definition', d)));
+      if (it.sub) body.append(subBlock(it.sub));
+      if (it.table) body.append(miniTable(it.table));
       row.append(body);
       target.append(row);
     }
 
     if (l.sections) {
-      l.sections.forEach((sec, si) => {
+      l.sections.forEach((sec) => {
         const box = elem('section', 'study-section');
-        sec.items.forEach((it, ii) => appendItem(it, j + '-' + si + '-' + ii, box));
+        sec.items.forEach((it) => appendItem(it, box));
         td.append(box);
       });
     } else {
-      l.facts.forEach((f, i) => appendFact(f, i, td));
+      l.facts.forEach((f) => appendFact(f, td));
     }
     tr.append(td);
     body.append(tr);
@@ -295,7 +288,7 @@ function renderQuiz() {
 
   // 문제
   $('qmeta').append(
-    elem('span', '', q.c ? q.c + '차시' : '1·2차시 통합'),
+    elem('span', '', q.w ? q.w + '주차 ' + q.c + '차시' : q.c ? q.c + '차시' : '1·2차시 통합'),
     document.createTextNode(q.ref)
   );
   $('stem').textContent = i + 1 + '. ' + q.q;
@@ -329,15 +322,27 @@ function renderQuiz() {
 // =========================================================
 function pickView(v) {
   closeReset();
+  $('resetStatus').textContent = '';
+  const bankChanged = (v === 'exam') !== (view === 'exam');
   view = v;
+  if (v !== 'exam') lastView = v;
   document.querySelectorAll('.view-tabs button').forEach((t) => {
     const on = t.dataset.view === v;
     t.setAttribute('aria-selected', String(on));
     t.tabIndex = on ? 0 : -1;
   });
   $('studyPanel').hidden = v !== 'study';
-  $('quizPanel').hidden = v !== 'quiz';
-  $('memoryTools').hidden = v !== 'study';
+  $('quizPanel').hidden = v === 'study';
+  // 기말 예상문제: 내용/퀴즈 탭 대신 과목 탭을 보이고, 주차를 섞어 출제하므로 주차 선택은 숨김
+  $('viewTabs').hidden = v === 'exam';
+  $('examTabs').hidden = v !== 'exam';
+  $('weekControl').hidden = v === 'exam';
+  syncNav();
+  if (bankChanged) {
+    mode = 'all';
+    $('mode').value = 'all';
+    refresh();
+  }
 }
 
 function pickWeek(w) {
@@ -345,18 +350,30 @@ function pickWeek(w) {
   $('resetStatus').textContent = '';
   week = w;
   $('weekSelect').value = String(w);
-  unmasked.clear();
   mode = 'all';
   $('mode').value = 'all';
   study();
   refresh();
 }
 
+// LNB · 과목 탭 · 패널 연결 상태를 현재 화면에 맞춤
+function syncNav() {
+  const exam = view === 'exam';
+  document
+    .querySelectorAll('#lnb button[data-subject]')
+    .forEach((t) => t.setAttribute('aria-pressed', String(!exam && Number(t.dataset.subject) === subject)));
+  $('examMenu').setAttribute('aria-pressed', String(exam));
+  document.querySelectorAll('#examTabs button').forEach((t) => {
+    const on = Number(t.dataset.subject) === subject;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+  });
+  $('quizPanel').setAttribute('aria-labelledby', exam ? 'examTab' + subject : 'quizTab');
+}
+
 function pickSubject(s) {
   subject = s;
-  document
-    .querySelectorAll('#lnb button')
-    .forEach((t) => t.setAttribute('aria-pressed', String(Number(t.dataset.subject) === s)));
+  syncNav();
   pickWeek(8);
 }
 
@@ -371,23 +388,56 @@ function closeReset() {
 $('weekSelect').onchange = (e) => pickWeek(Number(e.target.value));
 
 // 내용/퀴즈 탭 (방향키 · Home · End 지원)
+const views = ['study', 'quiz'];
 document.querySelectorAll('.view-tabs button').forEach((t) => {
   t.onclick = () => pickView(t.dataset.view);
   t.onkeydown = (e) => {
     if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
       e.preventDefault();
-      const v =
-        e.key === 'Home' ? 'study' : e.key === 'End' ? 'quiz' : view === 'study' ? 'quiz' : 'study';
+      const i = views.indexOf(view),
+        n = views.length,
+        v =
+          e.key === 'Home'
+            ? views[0]
+            : e.key === 'End'
+              ? views[n - 1]
+              : views[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n];
       pickView(v);
       $(v + 'Tab').focus();
     }
   };
 });
 
-// 과목 메뉴
-document
-  .querySelectorAll('#lnb button')
-  .forEach((t) => (t.onclick = () => pickSubject(Number(t.dataset.subject))));
+// 과목 메뉴 (기말 예상문제 화면에서 누르면 직전의 내용/퀴즈 화면으로 돌아감)
+document.querySelectorAll('#lnb button[data-subject]').forEach(
+  (t) =>
+    (t.onclick = () => {
+      if (view === 'exam') pickView(lastView);
+      pickSubject(Number(t.dataset.subject));
+    })
+);
+
+// 기말 예상문제 메뉴
+$('examMenu').onclick = () => pickView('exam');
+
+// 기말 예상문제 과목 탭 (방향키 · Home · End 지원)
+document.querySelectorAll('#examTabs button').forEach((t) => {
+  t.onclick = () => pickSubject(Number(t.dataset.subject));
+  t.onkeydown = (e) => {
+    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const n = 4,
+        s =
+          e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? n - 1
+              : (subject + (e.key === 'ArrowRight' ? 1 : n - 1)) % n;
+      pickSubject(s);
+      $('examTab' + s).focus();
+    }
+  };
+});
 
 // 퀴즈 이동
 $('mode').onchange = (e) => {
@@ -418,7 +468,8 @@ $('reset').onclick = () => {
     return;
   }
   $('resetStatus').textContent = '';
-  $('resetMessage').textContent = subjects[subject].name + ' ' + week + '주차 풀이 기록만 초기화할까요?';
+  $('resetMessage').textContent =
+    subjects[subject].name + (view === 'exam' ? ' 기말 예상문제' : ' ' + week + '주차') + ' 풀이 기록만 초기화할까요?';
   $('resetConfirm').hidden = false;
   $('reset').setAttribute('aria-expanded', 'true');
   $('resetCancel').focus();
@@ -436,7 +487,7 @@ $('resetAccept').onclick = () => {
   closeReset();
   refresh();
   $('resetStatus').textContent = saved
-    ? '현재 주차의 풀이 기록을 초기화했어.'
+    ? (view === 'exam' ? '기말 예상문제' : '현재 주차') + '의 풀이 기록을 초기화했어.'
     : '현재 화면의 풀이 기록은 초기화했지만, 브라우저 저장소에 반영하지 못했어.';
   $('reset').focus();
 };
@@ -454,25 +505,6 @@ $('retry').onclick = () => {
   save();
   renderQuiz();
 };
-
-// 암기 모드
-$('memory').onclick = () => {
-  memorize = !memorize;
-  unmasked.clear();
-  $('memory').setAttribute('aria-pressed', String(memorize));
-  $('memory').textContent = memorize ? '암기 모드 해제' : '암기 모드';
-  study();
-};
-
-// 인쇄 시 암기 모드 해제
-window.addEventListener('beforeprint', () => {
-  if (memorize) {
-    memorize = false;
-    study();
-    $('memory').setAttribute('aria-pressed', 'false');
-    $('memory').textContent = '암기 모드';
-  }
-});
 
 // =========================================================
 // 시작
