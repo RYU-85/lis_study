@@ -276,9 +276,6 @@ tr[hidden] {
   margin: 12px 0;
 }
 
-#quiz .bar span {
-  margin-right: auto;
-}
 
 #quiz .option {
   display: block;
@@ -595,13 +592,6 @@ td:nth-child(2) {
   outline-offset: 2px;
 }
 
-#quiz .bar:last-child {
-  justify-content: flex-end;
-}
-
-#quiz #retry {
-  margin-left: auto;
-}
 
 #quiz select {
   font: inherit;
@@ -1087,18 +1077,18 @@ footer {
 }
 
 /* v13: align quiz dropdowns with adjacent controls */
-#quiz .bar > button, #quiz .bar > select {
+#quiz .bar button, #quiz .bar select {
   height: 36px;
   min-height: 36px;
   font: inherit;
   line-height: 1.55;
 }
 
-#quiz .bar > button {
+#quiz .bar button {
   padding: 0 12px;
 }
 
-#quiz .bar > select {
+#quiz .bar select {
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
@@ -1108,7 +1098,7 @@ footer {
   cursor: pointer;
 }
 
-#quiz .bar > select:focus-visible {
+#quiz .bar select:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
@@ -1517,5 +1507,81 @@ footer {
 @media print {
   .menu-toggle, #lnbBackdrop {
     display: none!important;
+  }
+}
+
+/* =========================================================
+   퀴즈 상단 바: 주차 | 풀이 통계(가운데) | 범위·초기화
+   퀴즈 하단 바: 문제 번호 | 이전·다음(가운데) | 다시 풀기
+   ========================================================= */
+#quiz .status-bar, #quiz .nav-bar {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+}
+
+#quiz .status-bar {
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+}
+
+#quiz .status-bar #quizWeek {
+  grid-column: 1;
+  justify-self: start;
+}
+
+#quiz .status-bar #stats {
+  grid-column: 2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+#quiz .bar-tools {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  gap: 8px;
+}
+
+#quiz .stat-correct {
+  color: #39845b;
+  font-weight: 600;
+}
+
+#quiz .stat-wrong {
+  color: #b74b4b;
+  font-weight: 600;
+}
+
+#quiz .nav-bar {
+  grid-template-columns: minmax(0,1fr) auto auto minmax(0,1fr);
+}
+
+#quiz .nav-bar #jump {
+  justify-self: start;
+}
+
+#quiz .nav-bar #retry {
+  justify-self: end;
+}
+
+/* 좁은 화면: 통계를 아래 줄 가운데로, 다시 풀기는 아래 줄 오른쪽으로 */
+@media (max-width:560px) {
+  #quiz .status-bar {
+    grid-template-columns: auto minmax(0,1fr);
+  }
+  #quiz .bar-tools {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #quiz .status-bar #stats {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  #quiz .nav-bar {
+    grid-template-columns: 1fr auto auto 1fr;
+  }
+  #quiz .nav-bar #retry {
+    grid-column: 1/-1;
+    grid-row: 2;
   }
 }

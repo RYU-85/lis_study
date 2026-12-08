@@ -252,8 +252,12 @@ function renderQuiz() {
     correct = all.filter((i) => a[i] === b[i].a).length;
 
   // 통계 · 진행률
-  $('stats').textContent =
-    '풀이 ' + done + '/' + all.length + ' · 정답 ' + correct + ' · 오답 ' + (done - correct);
+  $('stats').replaceChildren(
+    '풀이 ' + done + '/' + all.length + ' · ',
+    elem('span', 'stat-correct', '정답 ' + correct),
+    ' · ',
+    elem('span', 'stat-wrong', '오답 ' + (done - correct))
+  );
   $('progress').max = all.length;
   $('progress').value = done;
 
@@ -311,7 +315,11 @@ function renderQuiz() {
 
   // 해설
   if (v !== undefined) {
-    $('feedback').textContent = (v === q.a ? '정답. ' : '오답. 정답 ' + labels[q.a] + '. ') + q.e;
+    // 정답 여부는 보기 색으로 보이므로 화면에는 해설만 표시 (화면 낭독기에는 정답 여부도 읽어 줌)
+    $('feedback').replaceChildren(
+      elem('span', 'sr-only', v === q.a ? '정답. ' : '오답. 정답 ' + labels[q.a] + '. '),
+      '해설: ' + q.e
+    );
     $('retry').disabled = false;
   }
 }
