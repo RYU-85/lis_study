@@ -9,8 +9,10 @@
 <body>
   <header id="gnb">
     <h1>문헌정보학 스터디</h1>
+    <button aria-controls="lnb" aria-expanded="false" aria-label="메뉴 열기" class="menu-toggle" id="menuToggle" type="button"><svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <aside id="lnb" aria-label="과목">
+    <button aria-label="메뉴 닫기" class="menu-close" id="menuClose" type="button"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="22"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="lnb-group">
       <button aria-pressed="true" class="lnb-subject" data-subject="0" type="button">문헌데이터베이스론</button>
       <div class="lnb-sub">
@@ -41,22 +43,45 @@
     </div>
     <button aria-pressed="false" class="lnb-exam" id="examMenu" type="button">기말 예상문제</button>
   </aside>
+  <div hidden id="lnbBackdrop"></div>
   <main>
-    <div class="study-toolbar">
-      <nav aria-label="학습 화면 선택" class="week-tabs view-tabs" id="viewTabs" role="tablist">
-        <button id="studyTab" aria-selected="true" aria-controls="studyPanel" role="tab" data-view="study" type="button">내용</button>
-        <button id="quizTab" aria-selected="false" aria-controls="quizPanel" role="tab" data-view="quiz" type="button">퀴즈</button>
-      </nav>
-      <nav aria-label="기말 예상문제 과목 선택" class="week-tabs view-tabs" hidden id="examTabs" role="tablist">
+    <div class="study-toolbar" hidden id="examToolbar">
+      <nav aria-label="기말 예상문제 과목 선택" class="week-tabs view-tabs" id="examTabs" role="tablist">
         <button id="examTab0" aria-selected="true" aria-controls="quizPanel" role="tab" data-subject="0" type="button">문헌데이터베이스론</button>
         <button id="examTab1" aria-selected="false" aria-controls="quizPanel" role="tab" data-subject="1" type="button">문헌정보학개론</button>
         <button id="examTab2" aria-selected="false" aria-controls="quizPanel" role="tab" data-subject="2" type="button">연속간행물관리</button>
         <button id="examTab3" aria-selected="false" aria-controls="quizPanel" role="tab" data-subject="3" type="button">자료이용법</button>
       </nav>
-      <div class="toolbar-right">
-        <div class="week-control" id="weekControl">
-          <label class="sr-only" for="weekSelect">주차 선택</label>
-          <select id="weekSelect">
+    </div>
+
+    <section id="studyPanel" aria-label="내용">
+      <div class="source-note" hidden="" id="sourceNote"></div>
+      <table>
+        <thead>
+          <tr>
+            <th class="week-head" scope="col">
+              <label class="sr-only" for="weekSelect">주차 선택</label>
+              <select class="week-select" id="weekSelect">
+                <option value="8">8주차</option>
+                <option value="9">9주차</option>
+                <option value="10">10주차</option>
+                <option value="11">11주차</option>
+                <option value="12">12주차</option>
+                <option value="13">13주차</option>
+                <option value="14">14주차</option>
+              </select>
+            </th>
+            <th scope="col">학습 내용</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <div id="quizPanel" aria-label="퀴즈" hidden>
+      <section id="quiz">
+        <div class="bar">
+          <select aria-label="주차 선택" id="quizWeek">
             <option value="8">8주차</option>
             <option value="9">9주차</option>
             <option value="10">10주차</option>
@@ -65,23 +90,6 @@
             <option value="13">13주차</option>
             <option value="14">14주차</option>
           </select>
-        </div>
-      </div>
-    </div>
-
-    <section id="studyPanel" role="tabpanel" aria-labelledby="studyTab">
-      <div class="source-note" hidden="" id="sourceNote"></div>
-      <table>
-        <thead>
-          <tr><th scope="col">주차</th><th scope="col">학습 내용</th></tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </section>
-
-    <div id="quizPanel" role="tabpanel" aria-labelledby="quizTab" hidden>
-      <section id="quiz">
-        <div class="bar">
           <span id="stats"></span>
           <select aria-label="풀이 범위" id="mode">
             <option value="all">전체 문제</option>

@@ -107,13 +107,12 @@ function study() {
     const tr = elem('tr');
     tr.dataset.week = week;
 
-    // 주차: 'N주차 N차시' / 주제명 / 페이지
+    // '차시(교안 쪽수)' / 주제명 (주차는 표 머리글의 주차 선택에 표시되므로 생략)
     const th = elem('th', 'week-session');
     th.scope = 'row';
     th.append(
-      elem('div', 'week-label', week + '주차 ' + l.c + '차시'),
-      elem('div', 'topic-title', l.title),
-      elem('div', 'topic-pages', l.start + '–' + l.end)
+      elem('div', 'week-label', l.c + '차시(' + l.start + '~' + l.end + ')'),
+      elem('div', 'topic-title', l.title)
     );
     tr.append(th);
 
@@ -339,17 +338,11 @@ function pickView(v) {
   const bankChanged = (v === 'exam') !== (view === 'exam');
   view = v;
   if (v !== 'exam') lastView = v;
-  document.querySelectorAll('.view-tabs button').forEach((t) => {
-    const on = t.dataset.view === v;
-    t.setAttribute('aria-selected', String(on));
-    t.tabIndex = on ? 0 : -1;
-  });
   $('studyPanel').hidden = v !== 'study';
   $('quizPanel').hidden = v === 'study';
-  // 기말 예상문제: 내용/퀴즈 탭 대신 과목 탭을 보이고, 주차를 섞어 출제하므로 주차 선택은 숨김
-  $('viewTabs').hidden = v === 'exam';
-  $('examTabs').hidden = v !== 'exam';
-  $('weekControl').hidden = v === 'exam';
+  // 기말 예상문제: 과목 탭을 보이고, 주차를 섞어 출제하므로 주차 선택은 숨김
+  $('examToolbar').hidden = v !== 'exam';
+  $('quizWeek').hidden = v === 'exam';
   syncNav();
   if (bankChanged) {
     mode = 'all';
@@ -369,7 +362,7 @@ function loadWeek(w) {
   closeReset();
   $('resetStatus').textContent = '';
   week = w;
-  $('weekSelect').value = String(w);
+  $('weekSelect').value = $('quizWeek').value = String(w);
   mode = 'all';
   $('mode').value = 'all';
   study();
@@ -396,7 +389,13 @@ function syncNav() {
     t.setAttribute('aria-selected', String(on));
     t.tabIndex = on ? 0 : -1;
   });
-  $('quizPanel').setAttribute('aria-labelledby', exam ? 'examTab' + subject : 'quizTab');
+  // 예상문제에서는 과목 탭이 패널 이름이 되고, 퀴즈에서는 '퀴즈'라는 이름을 씀
+  if (exam) {
+    $('quizPanel').setAttribute('aria-labelledby', 'examTab' + subject);
+  } else {
+    $('quizPanel').removeAttribute('aria-labelledby');
+  }
+  $('quizPanel').setAttribute('role', exam ? 'tabpanel' : 'region');
 }
 
 function pickSubject(s) {
@@ -414,28 +413,8 @@ function closeReset() {
 // =========================================================
 // 이벤트 연결
 // =========================================================
-$('weekSelect').onchange = (e) => pickWeek(Number(e.target.value));
-
-// 내용/퀴즈 탭 (방향키 · Home · End 지원)
-const views = ['study', 'quiz'];
-document.querySelectorAll('.view-tabs button').forEach((t) => {
-  t.onclick = () => pickView(t.dataset.view);
-  t.onkeydown = (e) => {
-    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
-      e.preventDefault();
-      const i = views.indexOf(view),
-        n = views.length,
-        v =
-          e.key === 'Home'
-            ? views[0]
-            : e.key === 'End'
-              ? views[n - 1]
-              : views[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n];
-      pickView(v);
-      $(v + 'Tab').focus();
-    }
-  };
-});
+// 주차 선택: 내용 표 머리글과 퀴즈 상단 바에 하나씩 있음
+['weekSelect', 'quizWeek'].forEach((id) => ($(id).onchange = (e) => pickWeek(Number(e.target.value))));
 
 // 과목 메뉴 (기말 예상문제 화면에서 누르면 직전의 내용/퀴즈 화면으로 돌아감)
 document.querySelectorAll('#lnb .lnb-subject').forEach(
@@ -467,6 +446,29 @@ toTop.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
 // 기말 예상문제 메뉴
 $('examMenu').onclick = () => pickView('exam');
+
+// 모바일 메뉴: 햄버거 버튼으로 LNB 서랍을 열고, 화면을 고르면 닫음
+const mobileMenu = window.matchMedia('(max-width:750px)');
+function setMenu(open) {
+  if (open && !mobileMenu.matches) return;
+  const wasOpen = document.body.classList.contains('menu-open');
+  document.body.classList.toggle('menu-open', open);
+  $('lnbBackdrop').hidden = !open;
+  $('menuToggle').setAttribute('aria-expanded', String(open));
+  if (open) $('menuClose').focus();
+  else if (wasOpen && mobileMenu.matches) $('menuToggle').focus();
+}
+$('menuToggle').onclick = () => setMenu(true);
+$('menuClose').onclick = () => setMenu(false);
+$('lnbBackdrop').onclick = () => setMenu(false);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.body.classList.contains('menu-open')) setMenu(false);
+});
+// 과목을 누르면 하위 메뉴(내용/퀴즈)를 고를 수 있게 열어 두고, 하위 메뉴·예상문제를 고르면 닫음
+document.querySelectorAll('#lnb .lnb-sub button, #examMenu').forEach((t) =>
+  t.addEventListener('click', () => setMenu(false))
+);
+mobileMenu.addEventListener('change', () => setMenu(false));
 
 // 기말 예상문제 과목 탭 (방향키 · Home · End 지원)
 document.querySelectorAll('#examTabs button').forEach((t) => {

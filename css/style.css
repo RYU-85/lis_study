@@ -403,16 +403,6 @@ body {
   text-underline-offset: 4px;
 }
 
-/* 모바일은 LNB가 본문 위에 있어 하위 메뉴 대신 상단 탭을 사용 */
-@media (max-width:750px) {
-  #lnb .lnb-group {
-    display: contents;
-  }
-  #lnb .lnb-sub {
-    display: none;
-  }
-}
-
 /* 과목 메뉴와 구분되는 기말 예상문제 메뉴 */
 #lnb .lnb-exam {
   position: relative;
@@ -428,12 +418,6 @@ body {
   border-top: 1px solid var(--color-line);
 }
 
-@media (max-width:750px) {
-  #lnb .lnb-exam {
-    flex-basis: 100%;
-  }
-}
-
 main {
   flex: 1;
   min-width: 0;
@@ -443,22 +427,6 @@ main {
 @media (max-width:750px) {
   body {
     display: block;
-  }
-  #lnb {
-    position: static;
-    width: 100%;
-    height: auto;
-    border-right: 0;
-    border-bottom: 1px solid var(--color-line);
-    padding: 12px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  #lnb button {
-    width: auto;
-    flex: 1;
-    white-space: nowrap;
   }
 }
 
@@ -744,7 +712,7 @@ footer {
 }
 
 @media (min-width:751px) {
-  #lnb .lnb-group:first-child .lnb-subject {
+  #lnb .lnb-group:first-of-type .lnb-subject {
     margin-top: 0;
   }
 }
@@ -847,30 +815,8 @@ footer {
   min-height: 36px;
 }
 
-.week-control {
-  display: flex;
-  align-items: center;
-}
 
-.week-control select {
-  appearance: none;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  min-width: 132px;
-  min-height: 36px;
-  color: var(--color-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%232C3D8F' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center/16px;
-  padding: 6px 34px 6px 12px;
-  cursor: pointer;
-}
 
-.week-control select:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
 
 .study-toolbar button {
   font-size: 13px;
@@ -987,13 +933,6 @@ footer {
   justify-content: flex-end;
 }
 
-.week-control select {
-  min-width: 0;
-  width: auto;
-  min-height: 36px;
-  padding: 6px 40px 6px 16px;
-  background-position: right 16px center;
-}
 
 @media (max-width:750px) {
   .study-toolbar {
@@ -1042,7 +981,7 @@ footer {
   overflow-wrap: anywhere;
 }
 
-/* 주차 셀: 'N주차 N차시' / 주제명 / 페이지 */
+/* 주차 셀: 'N차시(쪽수)' / 주제명 */
 #studyPanel .week-session {
   vertical-align: top;
   padding-top: 20px;
@@ -1051,10 +990,12 @@ footer {
   overflow-wrap: anywhere;
 }
 
-/* 'N주차 N차시'는 셀 기본 크기보다 2px 작게, 주제명은 2px 크게 */
+/* 'N차시(쪽수)'는 셀 기본 크기보다 2px 작게, 주제명은 2px 크게 */
 #studyPanel .week-label {
   font: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: calc(1em - 2px);
+  font-weight: 600;
   color: var(--color-text-muted);
   line-height: 1.55;
 }
@@ -1067,13 +1008,6 @@ footer {
   line-height: 1.45;
 }
 
-#studyPanel .topic-pages {
-  font-size: 10px;
-  font-weight: 400;
-  color: var(--color-text-muted);
-  margin-top: 5px;
-  font-variant-numeric: tabular-nums;
-}
 
 @media (max-width:750px) {
   #studyPanel table th:nth-child(1) {
@@ -1110,9 +1044,6 @@ footer {
   }
   #studyPanel table th:nth-child(1) {
     width: 24%;
-  }
-  #studyPanel .topic-pages {
-    font-size: 10px;
   }
 }
 
@@ -1428,4 +1359,163 @@ footer {
 #studyPanel > table > tbody > tr:last-child > th,
 #studyPanel > table > tbody > tr:last-child > td {
   border-bottom: 0;
+}
+
+/* 주차 선택: 내용 표의 '주차' 머리글 자리에 화살표가 붙은 드롭다운으로 표시 */
+#studyPanel thead .week-head {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.week-select {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0 0 0 -6px;
+  padding: 4px 22px 4px 6px;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23FFFFFF' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 4px center / 14px;
+  cursor: pointer;
+}
+
+.week-select:hover {
+  background-color: rgba(255,255,255,.14);
+}
+
+.week-select:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 1px;
+}
+
+.week-select option {
+  color: var(--color-text);
+  background: var(--color-white);
+}
+
+/* 모바일은 표를 세로로 쌓으므로 머리글에는 주차 선택만 남김 */
+@media (max-width:650px) {
+  #studyPanel thead {
+    display: block;
+  }
+  #studyPanel thead tr {
+    display: block;
+  }
+  #studyPanel thead th {
+    display: block;
+    padding: 6px 10px;
+    border: 0;
+  }
+  #studyPanel thead th:nth-child(2) {
+    display: none;
+  }
+}
+
+@media print {
+  .week-select {
+    background-image: none;
+    padding-right: 6px;
+  }
+}
+
+/* =========================================================
+   모바일 메뉴: GNB의 햄버거 버튼으로 LNB를 오른쪽에서 여는 서랍
+   ========================================================= */
+.menu-toggle, #lnb .menu-close, #lnbBackdrop {
+  display: none;
+}
+
+@media screen and (max-width:750px) {
+  #gnb {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    justify-content: space-between;
+    padding-right: 8px;
+  }
+  .menu-toggle, .menu-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .menu-toggle {
+    color: var(--color-white);
+  }
+  .menu-toggle:hover {
+    background: rgba(255,255,255,.12);
+  }
+  .menu-toggle:focus-visible, .menu-close:focus-visible {
+    outline: 2px solid var(--color-primary-light);
+    outline-offset: -2px;
+  }
+  #lnb {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    width: min(280px, 82vw);
+    height: auto;
+    padding: 8px 12px 24px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    border-right: 0;
+    border-left: 1px solid var(--color-line);
+    box-shadow: -8px 0 24px rgba(31,31,31,.12);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform .25s ease, visibility 0s linear .25s;
+  }
+  body.menu-open #lnb {
+    transform: none;
+    visibility: visible;
+    transition: transform .25s ease;
+  }
+  #lnb .menu-close {
+    display: flex;
+    flex: 0 0 auto;
+    align-self: flex-end;
+    width: 44px;
+    padding: 0;
+    margin: 0 -4px 4px 0;
+    color: var(--color-secondary);
+  }
+  #lnb .menu-close:hover {
+    background: var(--color-bg);
+  }
+  body.menu-open {
+    overflow: hidden;
+  }
+  #lnbBackdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(31,31,31,.4);
+  }
+  #lnbBackdrop[hidden] {
+    display: none!important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #lnb {
+    transition: none!important;
+  }
+}
+
+@media print {
+  .menu-toggle, #lnbBackdrop {
+    display: none!important;
+  }
 }
