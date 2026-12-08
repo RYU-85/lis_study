@@ -19,6 +19,20 @@ try {
   records = JSON.parse(localStorage.getItem(storageKey) || '{}') || {};
 } catch (e) {}
 
+// 문제 은행이 바뀐 과목은 이전 풀이 기록(문제 번호 기준)을 비움
+(function syncBankVersions() {
+  const v = records._v || (records._v = {});
+  let changed = false;
+  Object.keys(bankVersions).forEach((s) => {
+    if (v[s] !== bankVersions[s]) {
+      delete records[s];
+      v[s] = bankVersions[s];
+      changed = true;
+    }
+  });
+  if (changed) save();
+})();
+
 // =========================================================
 // 데이터 접근 · 저장
 // =========================================================
@@ -96,28 +110,135 @@ function study() {
 
     // 핵심 학습 내용
     const td = elem('td', 'learning');
-    td.append(elem('div', 'lesson-units', l.units.join(' · ')));
+    // 소제목(sections)이 있는 차시는 학습 단위 요약이 소제목과 겹치므로 생략
+    if (!l.sections) td.append(elem('div', 'lesson-units', l.units.join(' · ')));
+
+    // 암기 모드에서는 설명을 가리고 버튼으로 확인
+    function maskButton(key) {
+      const d = elem('button', 'definition masked', '설명 확인');
+      d.type = 'button';
+      d.onclick = () => {
+        unmasked.add(key);
+        study();
+      };
+      return d;
+    }
 
     function appendFact(f, i, target) {
       const row = elem('div', 'fact'),
         key = j + '-' + i;
       row.append(elem('strong', 'term', f.t));
-      if (memorize && !unmasked.has(key)) {
-        // 암기 모드: 설명을 가리고 버튼으로 확인
-        const d = elem('button', 'definition masked', '설명 확인');
-        d.type = 'button';
-        d.onclick = () => {
-          unmasked.add(key);
-          study();
-        };
-        row.append(d);
-      } else {
-        row.append(elem('span', 'definition', f.d));
-      }
+      row.append(memorize && !unmasked.has(key) ? maskButton(key) : elem('span', 'definition', f.d));
       target.append(row);
     }
 
-    l.facts.forEach((f, i) => appendFact(f, i, td));
+    // 세부 항목
+    //  - 문자열: 점 목록. 단, '라벨 : 설명'이 2개 이상 연속되면 2열 표
+    //  - { g: 상위 문장, rows: [...] }: 교안의 상위 문장 아래에 하위 항목을 묶어 표시
+    function splitLabel(x) {
+      const k = x.indexOf(' : ');
+      return k > 0 ? [x.slice(0, k), x.slice(k + 3)] : [null, x];
+    }
+
+    function kvTable(pairs) {
+      const table = elem('table', 'mini-table kv-table'),
+        tb = elem('tbody');
+      pairs.forEach(([label, text]) => {
+        const tr = elem('tr');
+        tr.append(elem('th', '', label), elem('td', '', text));
+        tb.append(tr);
+      });
+      table.append(tb);
+      const wrap = elem('div', 'mini-table-wrap');
+      wrap.append(table);
+      return wrap;
+    }
+
+    function appendRun(list, target) {
+      let ul = null,
+        pairs = [];
+      const flush = () => {
+        if (pairs.length >= 2) {
+          target.append(kvTable(pairs));
+          ul = null;
+        } else {
+          pairs.forEach(([label, text]) => {
+            if (!ul) target.append((ul = elem('ul', 'sub-list')));
+            const li = elem('li');
+            li.append(elem('span', 'sub-label', label), text);
+            ul.append(li);
+          });
+        }
+        pairs = [];
+      };
+      list.forEach((x) => {
+        const p = splitLabel(x);
+        if (p[0]) return pairs.push(p);
+        flush();
+        if (!ul) target.append((ul = elem('ul', 'sub-list')));
+        ul.append(elem('li', '', x));
+      });
+      flush();
+    }
+
+    function subBlock(list) {
+      const frag = document.createDocumentFragment();
+      let run = [];
+      list.forEach((x) => {
+        if (typeof x === 'string') return run.push(x);
+        appendRun(run, frag);
+        run = [];
+        const box = elem('div', 'sub-group');
+        box.append(elem('p', 'sub-lead', x.g));
+        appendRun(x.rows, box);
+        frag.append(box);
+      });
+      appendRun(run, frag);
+      return frag;
+    }
+
+    function miniTable(t) {
+      const table = elem('table', 'mini-table'),
+        head = elem('tr');
+      t.head.forEach((h) => head.append(elem('th', '', h)));
+      table.append(elem('thead'), elem('tbody'));
+      table.tHead.append(head);
+      t.rows.forEach((r) => {
+        const tr = elem('tr');
+        r.forEach((c, k) => tr.append(elem(k ? 'td' : 'th', '', c)));
+        table.tBodies[0].append(tr);
+      });
+      const wrap = elem('div', 'mini-table-wrap');
+      wrap.append(table);
+      return wrap;
+    }
+
+    function appendItem(it, key, target) {
+      const row = elem('div', 'fact'),
+        body = elem('div', 'fact-body');
+      row.append(elem('strong', 'term', it.t));
+      if (memorize && !unmasked.has(key)) {
+        body.append(maskButton(key));
+      } else {
+        // 설명이 표의 라벨을 나열만 하는 경우는 데이터에서 비워 두었으므로 생략
+        // 설명이 여러 개(배열)면 같은 위계의 정의로 한 줄씩 표시
+        [].concat(it.d || []).forEach((d) => body.append(elem('p', 'definition', d)));
+        if (it.sub) body.append(subBlock(it.sub));
+        if (it.table) body.append(miniTable(it.table));
+      }
+      row.append(body);
+      target.append(row);
+    }
+
+    if (l.sections) {
+      l.sections.forEach((sec, si) => {
+        const box = elem('section', 'study-section');
+        sec.items.forEach((it, ii) => appendItem(it, j + '-' + si + '-' + ii, box));
+        td.append(box);
+      });
+    } else {
+      l.facts.forEach((f, i) => appendFact(f, i, td));
+    }
     tr.append(td);
     body.append(tr);
   });
@@ -125,7 +246,7 @@ function study() {
   const note = $('sourceNote');
   note.hidden = !(subject === 1 && week === 11);
   note.textContent =
-    '교안 167쪽 학습목표는 목록의 4대 기능으로 표기하나, 169쪽 본문과 175쪽 학습정리는 검색·식별·소재지시 3가지 기능을 제시함. 본문·학습정리를 기준으로 구성함.';
+    '교안 167쪽 학습목표는 목록의 4대 기능으로 표기하나, 168쪽 본문과 175쪽 학습정리는 검색·식별·소재지시 3가지 기능을 제시함. 본문·학습정리를 기준으로 구성함.';
 }
 
 // =========================================================
@@ -174,7 +295,6 @@ function renderQuiz() {
 
   // 문제
   $('qmeta').append(
-    elem('span', '', q.kind),
     elem('span', '', q.c ? q.c + '차시' : '1·2차시 통합'),
     document.createTextNode(q.ref)
   );

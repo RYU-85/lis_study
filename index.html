@@ -7,8 +7,10 @@
   <link rel="stylesheet" href="css/style.css"/>
 </head>
 <body>
-  <aside id="lnb">
-    <h2>문헌정보학</h2>
+  <header id="gnb">
+    <h1>문헌정보학 스터디</h1>
+  </header>
+  <aside id="lnb" aria-label="과목">
     <button aria-pressed="true" data-subject="0">문헌데이터베이스론</button>
     <button aria-pressed="false" data-subject="1">문헌정보학개론</button>
     <button aria-pressed="false" data-subject="2">연속간행물관리</button>
@@ -43,7 +45,7 @@
       <div class="source-note" hidden="" id="sourceNote"></div>
       <table>
         <thead>
-          <tr><th scope="col">주차</th><th scope="col">핵심 학습 내용</th></tr>
+          <tr><th scope="col">주차</th><th scope="col">학습 내용</th></tr>
         </thead>
         <tbody></tbody>
       </table>
@@ -86,6 +88,10 @@
   <!-- 데이터 → 앱 로직 순서로 로드 -->
   <script src="js/data/subjects.js"></script>
   <script src="js/data/banks.js"></script>
+  <script src="js/data/subject0.js"></script>
+  <script src="js/data/subject1.js"></script>
+  <script src="js/data/subject2.js"></script>
+  <script src="js/data/subject3.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

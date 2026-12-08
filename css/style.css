@@ -64,20 +64,22 @@ table {
   width: 100%;
   border-collapse: collapse;
   background: white;
-  border-radius: 8px;
+  border-radius: 4px;
   overflow: hidden;
 }
 
 th, td {
   text-align: left;
-  padding: 8px 12px;
+  padding: 8px 16px;
   border-bottom: 1px solid var(--color-line);
   vertical-align: middle;
 }
 
 thead {
-  background: var(--color-secondary);
+  background: var(--color-text);
   color: white;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 tbody th {
@@ -209,8 +211,9 @@ tbody th {
   white-space: nowrap;
   padding: 9px 14px;
   border: 1px solid var(--color-line);
-  background: var(--color-primary-lighter);
+  background: var(--color-bg);
   font: inherit;
+  color: var(--color-text);
   font-weight: 600;
   border-radius: 6px;
 }
@@ -222,7 +225,7 @@ tbody th {
 }
 
 .week-tabs button:hover:not([aria-pressed="true"]) {
-  background: var(--color-primary-light);
+  background: var(--color-primary);
 }
 
 .week-tabs button:focus-visible {
@@ -336,18 +339,15 @@ body {
 #lnb {
   width: 220px;
   flex: 0 0 220px;
-  background: var(--color-secondary);
-  color: white;
+  background: var(--color-white);
+  color: var(--color-text);
+  border-right: 1px solid var(--color-line);
   padding: 24px 12px;
   position: sticky;
   top: 0;
   height: 100vh;
 }
 
-#lnb h2 {
-  font-size: 20px;
-  margin: 0 8px;
-}
 
 #lnb button {
   float: none;
@@ -355,7 +355,7 @@ body {
   width: 100%;
   text-align: left;
   background: transparent;
-  color: var(--color-primary-light);
+  color: var(--color-text-muted);
   border: 0;
   padding: 12px 10px;
   margin: 4px 0;
@@ -363,10 +363,20 @@ body {
   border-radius: 6px;
 }
 
+#lnb button:hover {
+  background: var(--color-bg);
+  color: var(--color-secondary);
+}
+
 #lnb button[aria-pressed=true] {
-  background: #fff;
+  background: var(--color-primary-lighter);
   color: var(--color-secondary);
   font-weight: 700;
+}
+
+#lnb button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }
 
 main {
@@ -383,14 +393,12 @@ main {
     position: static;
     width: 100%;
     height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-line);
     padding: 12px;
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
-  }
-  #lnb h2 {
-    width: 100%;
-    margin: 0;
   }
   #lnb button {
     width: auto;
@@ -425,10 +433,6 @@ main {
     height: auto;
     display: flex;
     flex-direction: column;
-  }
-  #lnb h2 {
-    line-height: 31px;
-    margin-bottom: 20px;
   }
 }
 
@@ -480,7 +484,7 @@ main {
 
 .learning .fact {
   display: grid;
-  grid-template-columns: minmax(100px,26%) 1fr;
+  grid-template-columns: minmax(100px,20%) 1fr;
   column-gap: 10px;
   padding: 6px 0;
   border-bottom: 1px solid var(--color-line);
@@ -492,13 +496,14 @@ main {
 }
 
 .learning .term {
-  font-size: 13px;
-  color: var(--color-secondary);
+  font-size: 15px;
+  color: var(--color-text);
   word-break: keep-all;
 }
 
 .learning .definition {
   color: var(--color-text);
+  font-weight: 500;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -801,7 +806,8 @@ footer {
 }
 
 .view-tabs button:hover:not([aria-selected=true]) {
-  background: var(--color-primary-light);
+  background: var(--color-primary);
+  color: var(--color-white);
 }
 
 .study-toolbar {
@@ -847,11 +853,46 @@ footer {
   padding: 6px 0;
 }
 
-/* 본문 상단 여백: 툴바(내용/퀴즈 탭, 높이 43.7px)의 세로 중심을
-   LNB '문헌정보학' 제목(#lnb 상단 패딩 24px + 줄높이 31px)의 세로 중심에 맞춤 */
+/* GNB: '문헌정보학' 타이틀을 화면 최상단 전체 너비 바에 고정 */
+#gnb {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 20px;
+  background: var(--color-secondary);
+  border-bottom: 1px solid var(--color-line);
+}
+
+#gnb h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--color-white);
+}
+
 @media screen and (min-width:751px) {
+  #gnb {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+  }
+  body {
+    padding-top: 56px;
+  }
+  #lnb {
+    top: 56px;
+    padding-top: 20px;
+  }
   main {
-    padding-top: calc(24px + 31px / 2 - 43.7px / 2);
+    padding-top: 20px;
+  }
+}
+
+@media print {
+  #gnb {
+    display: none;
   }
 }
 
@@ -898,8 +939,8 @@ footer {
 .study-toolbar .view-tabs button {
   flex: 0 0 auto;
   width: auto;
-  min-height: 42px;
-  padding: 10px 16px;
+  min-height: 32px;
+  padding: 4px 16px;
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
@@ -955,7 +996,7 @@ footer {
 }
 
 #studyPanel table th:nth-child(1) {
-  width: 22%;
+  width: 18%;
 }
 
 #studyPanel table th:nth-child(2) {
@@ -972,8 +1013,8 @@ footer {
 /* 주차 셀: 'N주차 N차시' / 주제명 / 페이지 */
 #studyPanel .week-session {
   vertical-align: top;
-  padding-top: 12px;
-  background: var(--color-primary-lighter);
+  padding-top: 20px;
+  background: var(--color-white);
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -982,7 +1023,7 @@ footer {
 #studyPanel .week-label {
   font: inherit;
   font-size: calc(1em - 2px);
-  color: inherit;
+  color: var(--color-text-muted);
   line-height: 1.55;
 }
 
@@ -1107,4 +1148,197 @@ footer {
 #quiz .bar > select:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+/* 학습 내용: 학습 단위(섹션) → 용어 → 설명 → 세부 항목 */
+#studyPanel .study-section {
+  margin: 0;
+}
+
+/* 섹션 제목 없이 항목을 한 줄씩 이어 보여줌: 섹션 경계에도 같은 구분선 */
+#studyPanel .study-section:not(:last-child) > .fact:last-child {
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* 용어(제목) 아래에 설명을 쌓아 읽는 방향을 위→아래 한 줄기로 */
+#studyPanel .learning .fact {
+  display: block;
+  padding: 20px 0;
+}
+
+/* 첫 항목 위 셀 여백(8px) 제거 */
+#studyPanel td.learning {
+  padding-top: 0;
+}
+
+#studyPanel .learning .term {
+  display: block;
+  margin-bottom: 3px;
+  font-weight: 650;
+}
+
+#studyPanel .learning .fact > .definition {
+  display: block;
+  margin: 0;
+}
+
+#studyPanel .fact-body {
+  min-width: 0;
+}
+
+#studyPanel .fact-body > .definition {
+  display: block;
+  margin: 0;
+  word-break: keep-all;
+}
+
+#studyPanel .fact-body > .definition + .definition {
+  margin-top: 4px;
+}
+
+#studyPanel .sub-list {
+  margin: 5px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#studyPanel .sub-list li {
+  position: relative;
+  padding-left: 8px;
+  color: var(--color-text);
+  font-size: calc(1em - 0.5px);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+#studyPanel .sub-list li + li {
+  margin-top: 2px;
+}
+
+#studyPanel .sub-list li::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 0.68em;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--color-border);
+}
+
+/* 비교표: 바깥 표의 레이아웃 규칙(고정 폭, 모바일 grid 등)을 덮어씀 */
+#studyPanel .mini-table-wrap {
+  margin-top: 6px;
+  overflow-x: auto;
+}
+
+#studyPanel .mini-table {
+  display: table;
+  width: 100%;
+  min-width: 420px;
+  table-layout: auto;
+  border-collapse: collapse;
+  border-radius: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+#studyPanel .mini-table thead {
+  display: table-header-group;
+  background: var(--color-primary-lighter);
+  color: var(--color-secondary);
+}
+
+#studyPanel .mini-table tbody {
+  display: table-row-group;
+}
+
+#studyPanel .mini-table tr {
+  display: table-row;
+}
+
+#studyPanel .mini-table th,
+#studyPanel .mini-table td {
+  display: table-cell;
+  width: auto;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text);
+  background: none;
+  white-space: normal;
+  vertical-align: top;
+  word-break: keep-all;
+  border: 1px solid var(--color-line) !important;
+}
+
+#studyPanel .mini-table thead th {
+  font-weight: 650;
+  color: var(--color-secondary);
+}
+
+#studyPanel .mini-table tbody th {
+  font-weight: 600;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+/* 단독 '라벨 : 설명' 목록 항목의 라벨 */
+#studyPanel .sub-label {
+  font-weight: 650;
+  color: var(--color-secondary);
+  margin-right: 6px;
+}
+
+/* 교안의 상위 문장 + 그 아래 묶인 하위 항목 */
+#studyPanel .sub-group {
+  margin-top: 8px;
+}
+
+#studyPanel .sub-lead {
+  position: relative;
+  margin: 0;
+  padding-left: 8px;
+  font-weight: 600;
+  color: var(--color-primary);
+  word-break: keep-all;
+}
+
+#studyPanel .sub-lead::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.35em;
+  bottom: 0.35em;
+  width: 2px;
+  background: var(--color-primary);
+}
+
+#studyPanel .sub-group > .mini-table-wrap,
+#studyPanel .sub-group > .sub-list {
+  margin-top: 4px;
+}
+
+/* 세부 항목 표: 머리행 없이 '라벨 | 설명' 2열 */
+#studyPanel .kv-table {
+  min-width: 0;
+}
+
+#studyPanel .kv-table tbody th {
+  width: 1%;
+  white-space: nowrap;
+}
+
+@media (max-width:750px) {
+  #studyPanel .kv-table tbody th {
+    width: 30%;
+    white-space: normal;
+  }
+}
+
+@media print {
+  #studyPanel .mini-table th,
+  #studyPanel .mini-table td {
+    font-size: 9px;
+  }
 }
