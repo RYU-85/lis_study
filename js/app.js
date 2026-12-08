@@ -320,7 +320,20 @@ function renderQuiz() {
 // =========================================================
 // 화면 · 주차 · 과목 전환
 // =========================================================
+// 내용 화면의 스크롤 위치를 과목·주차별로 기억했다가, 다시 돌아오면 보던 위치로 복원
+const studyScroll = {};
+const scrollKey = () => subject + '-' + week;
+
+function saveScroll() {
+  if (view === 'study') studyScroll[scrollKey()] = window.scrollY;
+}
+
+function restoreScroll() {
+  window.scrollTo(0, view === 'study' ? studyScroll[scrollKey()] || 0 : 0);
+}
+
 function pickView(v) {
+  saveScroll();
   closeReset();
   $('resetStatus').textContent = '';
   const bankChanged = (v === 'exam') !== (view === 'exam');
@@ -343,9 +356,16 @@ function pickView(v) {
     $('mode').value = 'all';
     refresh();
   }
+  restoreScroll();
 }
 
 function pickWeek(w) {
+  saveScroll();
+  loadWeek(w);
+}
+
+// 주차 화면을 다시 그림 (스크롤 저장은 호출하는 쪽에서 처리)
+function loadWeek(w) {
   closeReset();
   $('resetStatus').textContent = '';
   week = w;
@@ -354,14 +374,22 @@ function pickWeek(w) {
   $('mode').value = 'all';
   study();
   refresh();
+  restoreScroll();
 }
 
 // LNB · 과목 탭 · 패널 연결 상태를 현재 화면에 맞춤
 function syncNav() {
   const exam = view === 'exam';
-  document
-    .querySelectorAll('#lnb button[data-subject]')
-    .forEach((t) => t.setAttribute('aria-pressed', String(!exam && Number(t.dataset.subject) === subject)));
+  document.querySelectorAll('#lnb .lnb-group').forEach((g, s) => {
+    const on = !exam && s === subject;
+    g.querySelector('.lnb-subject').setAttribute('aria-pressed', String(on));
+    // 선택된 과목 아래에 내용/퀴즈 하위 메뉴를 펼침
+    g.querySelector('.lnb-sub').hidden = !on;
+    g.querySelectorAll('.lnb-sub button').forEach((t) => {
+      if (on && t.dataset.view === view) t.setAttribute('aria-current', 'page');
+      else t.removeAttribute('aria-current');
+    });
+  });
   $('examMenu').setAttribute('aria-pressed', String(exam));
   document.querySelectorAll('#examTabs button').forEach((t) => {
     const on = Number(t.dataset.subject) === subject;
@@ -372,9 +400,10 @@ function syncNav() {
 }
 
 function pickSubject(s) {
+  saveScroll();
   subject = s;
   syncNav();
-  pickWeek(8);
+  loadWeek(8);
 }
 
 function closeReset() {
@@ -409,13 +438,32 @@ document.querySelectorAll('.view-tabs button').forEach((t) => {
 });
 
 // 과목 메뉴 (기말 예상문제 화면에서 누르면 직전의 내용/퀴즈 화면으로 돌아감)
-document.querySelectorAll('#lnb button[data-subject]').forEach(
+document.querySelectorAll('#lnb .lnb-subject').forEach(
   (t) =>
     (t.onclick = () => {
       if (view === 'exam') pickView(lastView);
       pickSubject(Number(t.dataset.subject));
     })
 );
+
+// 과목 하위 메뉴(내용/퀴즈): 스크롤 위치와 관계없이 바로 전환하고 맨 위로 이동
+document.querySelectorAll('#lnb .lnb-sub button').forEach(
+  (t) =>
+    (t.onclick = () => {
+      const s = Number(t.dataset.subject);
+      pickView(t.dataset.view);
+      if (s !== subject) pickSubject(s);
+    })
+);
+
+// 맨 위로 버튼: 어느 정도 내려갔을 때만 표시
+const toTop = $('toTop');
+window.addEventListener(
+  'scroll',
+  () => (toTop.hidden = window.scrollY < 400),
+  { passive: true }
+);
+toTop.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
 // 기말 예상문제 메뉴
 $('examMenu').onclick = () => pickView('exam');

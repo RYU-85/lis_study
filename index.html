@@ -11,10 +11,34 @@
     <h1>문헌정보학 스터디</h1>
   </header>
   <aside id="lnb" aria-label="과목">
-    <button aria-pressed="true" data-subject="0">문헌데이터베이스론</button>
-    <button aria-pressed="false" data-subject="1">문헌정보학개론</button>
-    <button aria-pressed="false" data-subject="2">연속간행물관리</button>
-    <button aria-pressed="false" data-subject="3">자료이용법</button>
+    <div class="lnb-group">
+      <button aria-pressed="true" class="lnb-subject" data-subject="0" type="button">문헌데이터베이스론</button>
+      <div class="lnb-sub">
+        <button data-subject="0" data-view="study" type="button">내용</button>
+        <button data-subject="0" data-view="quiz" type="button">퀴즈</button>
+      </div>
+    </div>
+    <div class="lnb-group">
+      <button aria-pressed="false" class="lnb-subject" data-subject="1" type="button">문헌정보학개론</button>
+      <div class="lnb-sub" hidden>
+        <button data-subject="1" data-view="study" type="button">내용</button>
+        <button data-subject="1" data-view="quiz" type="button">퀴즈</button>
+      </div>
+    </div>
+    <div class="lnb-group">
+      <button aria-pressed="false" class="lnb-subject" data-subject="2" type="button">연속간행물관리</button>
+      <div class="lnb-sub" hidden>
+        <button data-subject="2" data-view="study" type="button">내용</button>
+        <button data-subject="2" data-view="quiz" type="button">퀴즈</button>
+      </div>
+    </div>
+    <div class="lnb-group">
+      <button aria-pressed="false" class="lnb-subject" data-subject="3" type="button">자료이용법</button>
+      <div class="lnb-sub" hidden>
+        <button data-subject="3" data-view="study" type="button">내용</button>
+        <button data-subject="3" data-view="quiz" type="button">퀴즈</button>
+      </div>
+    </div>
     <button aria-pressed="false" class="lnb-exam" id="examMenu" type="button">기말 예상문제</button>
   </aside>
   <main>
@@ -88,6 +112,7 @@
       </section>
     </div>
   </main>
+  <button aria-label="맨 위로" class="to-top" hidden id="toTop" type="button"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24" width="20"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
   <!-- 데이터 → 앱 로직 순서로 로드 -->
   <script src="js/data/subjects.js"></script>
