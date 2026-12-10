@@ -4,7 +4,7 @@
   <meta charset="utf-8"/>
   <meta content="width=device-width,initial-scale=1" name="viewport"/>
   <title>문헌정보학 통합 학습 · 기말고사 대비</title>
-  <link rel="stylesheet" href="css/style.css?v=202612081558"/>
+  <link rel="stylesheet" href="css/style.css?v=202612101416"/>
 </head>
 <body>
   <header id="gnb">
@@ -55,6 +55,7 @@
     </div>
 
     <section id="studyPanel" aria-label="내용">
+      <h2 class="print-title" id="printTitle"></h2>
       <div class="source-note" hidden="" id="sourceNote"></div>
       <table>
         <thead>
@@ -70,12 +71,18 @@
                 <option value="13">13주차</option>
                 <option value="14">14주차</option>
               </select>
+              <span class="week-print" id="weekPrint">8주차</span>
             </th>
             <th scope="col">학습 내용</th>
           </tr>
         </thead>
         <tbody></tbody>
       </table>
+      <div class="study-actions">
+        <span class="share-status" id="shareStatus" role="status" aria-live="polite"></span>
+        <button class="pdf-button" hidden id="sharePdf" type="button"><svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>공유</button>
+        <button class="pdf-button" id="savePdf" type="button"><svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>PDF로 저장</button>
+      </div>
     </section>
 
     <div id="quizPanel" aria-label="퀴즈" hidden>
@@ -126,13 +133,13 @@
   <button aria-label="맨 위로" class="to-top" hidden id="toTop" type="button"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24" width="20"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
   <!-- 데이터 → 앱 로직 순서로 로드 -->
-  <script src="js/data/subjects.js?v=202612081558"></script>
-  <script src="js/data/banks.js?v=202612081558"></script>
-  <script src="js/data/subject0.js?v=202612081558"></script>
-  <script src="js/data/subject1.js?v=202612081558"></script>
-  <script src="js/data/subject2.js?v=202612081558"></script>
-  <script src="js/data/subject3.js?v=202612081558"></script>
-  <script src="js/data/exams.js?v=202612081558"></script>
-  <script src="js/app.js?v=202612081558"></script>
+  <script src="js/data/subjects.js?v=202612101416"></script>
+  <script src="js/data/banks.js?v=202612101416"></script>
+  <script src="js/data/subject0.js?v=202612101416"></script>
+  <script src="js/data/subject1.js?v=202612101416"></script>
+  <script src="js/data/subject2.js?v=202612101416"></script>
+  <script src="js/data/subject3.js?v=202612101416"></script>
+  <script src="js/data/exams.js?v=202612101416"></script>
+  <script src="js/app.js?v=202612101416"></script>
 </body>
 </html>

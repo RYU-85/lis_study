@@ -19,7 +19,11 @@ js/data/banks.js      문제 은행 초기값 (const banks = [...]; const bankVe
 js/data/subject0~3.js 과목별 8~14주차 학습 내용과 퀴즈 (subjects[N].weeks, banks[N]을 덮어씀)
 js/data/exams.js      과목별 기말 예상문제 (const exams = { "0": [...], ... }; const examVersion)
 
+pdf/s{과목}-w{주차}.pdf 공유 버튼이 넘기는 주차별 내용 PDF (tools/make-pdfs.js로 생성)
+
 tools/                원고와 생성 스크립트 (사이트에서 불러오지 않음)
+  make-pdfs.js        주차별 내용 PDF 28개 생성 (headless Chrome 인쇄)
+  bump-version.js     배포 전 css/js 주소의 ?v= 갱신
   gen.js              과목 0~2 데이터 생성 (s0~s2/w8~w14.js → js/data/subjectN.js)
   gen3.js             자료이용법 데이터 생성 (src3.js → js/data/subject3.js)
   gen_ex.js           기말 예상문제 생성 (s0~s3/ex.js → js/data/exams.js)
@@ -52,6 +56,7 @@ subjects.js → banks.js → subject0.js → subject1.js → subject2.js → sub
 | 상단 툴바 | 기말 예상문제에서만 보이는 과목명 탭. 예상문제는 주차를 섞어 출제하므로 주차 선택을 숨김 |
 | 내용 | 2열 표. 왼쪽 칸은 "N주차 N차시 / 주제 / 쪽수", 오른쪽 칸은 학습 내용 |
 | 퀴즈 | 풀이 통계, 범위 선택(전체/오답만/미응답만), 초기화(확인 단계 있음), 진행 막대, 문제와 보기, 해설, 이전/번호 이동/다음, "이 문제 다시 풀기" |
+| PDF로 저장 · 공유 | 내용 표 오른쪽 아래. "PDF로 저장"은 인쇄 창을 열어 현재 과목·주차를 저장(인쇄본 맨 위에 과목·주차 제목, 파일 이름 '과목_N주차'). "공유"는 파일 공유를 지원하는 브라우저(아이패드·아이폰 사파리 등)에서만 보이며, 미리 만든 `pdf/` 파일을 공유 시트로 넘겨 노타빌리티 등으로 바로 보낼 수 있음. 공유 시트는 누른 직후에만 열 수 있으므로 주차를 열 때 PDF를 미리 받아 둠 |
 | TOP 버튼 | 오른쪽 아래 원형 버튼. 화살표 SVG 아이콘, `aria-label="맨 위로"`. 400px 넘게 스크롤하면 나타남 |
 
 동작 규칙:
@@ -225,8 +230,9 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 GitHub Pages는 파일을 10분 동안 캐시하게 합니다. 그래서 HTML만 새로 받고 CSS·JS는 이전 것을 쓰면 화면이 틀어질 수 있습니다. 배포 전에 항상 버전 꼬리표를 갱신합니다.
 
 ```bash
-node tools/bump-version.js   # index.html의 css/js 주소 ?v= 값을 현재 시각으로 바꿈
-git add css/style.css index.html js/ tools/ SITE_GUIDE.md
+node tools/make-pdfs.js      # 내용(js/data)이나 인쇄 스타일을 바꿨을 때만: 주차별 PDF 다시 생성
+node tools/bump-version.js   # index.html의 css/js 주소 ?v= 값을 현재 시각으로 바꿈 (PDF 주소에도 같은 값이 쓰임)
+git add css/style.css index.html js/ pdf/ tools/ SITE_GUIDE.md
 git commit -m "…"
 GIT_TERMINAL_PROMPT=0 git push origin main
 ```

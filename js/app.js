@@ -370,6 +370,8 @@ function loadWeek(w) {
   $('resetStatus').textContent = '';
   week = w;
   $('weekSelect').value = $('quizWeek').value = String(w);
+  $('weekPrint').textContent = w + '주차';
+  preloadPdf();
   setMode('all');
   study();
   refresh();
@@ -452,6 +454,63 @@ toTop.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
 // 기말 예상문제 메뉴
 $('examMenu').onclick = () => pickView('exam');
+
+// PDF로 저장: 브라우저 인쇄 창을 열어 'PDF로 저장'을 고르게 함
+// 인쇄본 맨 위에 과목·주차 제목을 넣고, 저장 파일 이름도 '과목_N주차'가 되도록 문서 제목을 잠시 바꿈
+const pageTitle = document.title;
+$('savePdf').onclick = () => {
+  const name = subjects[subject].name;
+  $('printTitle').textContent = name + ' · ' + week + '주차';
+  document.title = name + '_' + week + '주차';
+  window.print();
+};
+window.addEventListener('afterprint', () => (document.title = pageTitle));
+
+// 공유: 미리 만들어 둔 주차별 PDF(pdf/s과목-w주차.pdf)를 공유 시트로 넘김 (아이패드에서 노타빌리티 등으로 바로 보내기)
+// 파일 공유를 지원하는 브라우저(아이패드·아이폰 사파리 등)에서만 버튼을 보임
+const canShareFiles = (() => {
+  try {
+    return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.pdf', { type: 'application/pdf' })] }));
+  } catch (e) {
+    return false;
+  }
+})();
+const assetVersion = (document.querySelector('link[href*="style.css"]').getAttribute('href').split('?v=')[1] || '');
+const pdfBlobs = {}, pdfLoading = {};
+const pdfKey = () => subject + '-' + week;
+
+// 공유 시트는 버튼을 누른 직후에만 열 수 있으므로, 주차를 열 때 PDF를 미리 받아 둠
+function preloadPdf() {
+  const k = pdfKey(), [s, w] = k.split('-');
+  if (!canShareFiles || pdfBlobs[k] || pdfLoading[k]) return;
+  pdfLoading[k] = fetch('pdf/s' + s + '-w' + w + '.pdf?v=' + assetVersion)
+    .then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
+    .then((b) => (pdfBlobs[k] = b))
+    .catch(() => {})
+    .finally(() => delete pdfLoading[k]);
+}
+
+function shareStatus(msg) {
+  $('shareStatus').textContent = msg;
+  clearTimeout(shareStatus.t);
+  if (msg) shareStatus.t = setTimeout(() => ($('shareStatus').textContent = ''), 4000);
+}
+
+$('sharePdf').hidden = !canShareFiles;
+$('sharePdf').onclick = () => {
+  const blob = pdfBlobs[pdfKey()];
+  if (!blob) {
+    shareStatus('PDF를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.');
+    preloadPdf();
+    return;
+  }
+  const name = subjects[subject].name + '_' + week + '주차.pdf';
+  const file = new File([blob], name, { type: 'application/pdf' });
+  shareStatus('');
+  navigator.share({ files: [file], title: name }).catch((e) => {
+    if (e.name !== 'AbortError') shareStatus('공유하지 못했어요. 다시 시도해 주세요.');
+  });
+};
 
 // 모바일 메뉴: 햄버거 버튼으로 LNB 서랍을 열고, 화면을 고르면 닫음
 const mobileMenu = window.matchMedia('(max-width:750px)');
